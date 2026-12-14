@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard de Vendas Porsche · 100 vendas nos EUA</title>
+<meta name="description" content="Dashboard interativa com 100 vendas de veículos Porsche: receita por modelo, por estado e por forma de pagamento.">
+<style>
+  :root{
+    --bg:#f3f2ef; --card:#ffffff; --ink:#0e0e12; --muted:#6b6b72; --line:#e2e0db;
+    --red:#c8102e; --red-soft:#f4d6db; --graphite:#3a3a40; --silver:#b9b8b4; --ok:#2f7d4f; --warn:#b7791f;
+    --radius:14px;
+    --font:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --num:"Bahnschrift","DIN Alternate","Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 24px 48px}
+  header.top{background:var(--ink);color:#fff}
+  header.top .wrap{padding:28px 24px 26px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+  .eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--silver);margin:0 0 8px}
+  h1{font-size:30px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01em}
+  h1 .accent{color:#ff4d5e}
+  .lede{margin:10px 0 0;color:#cfcfd4;font-size:14px;max-width:640px}
+  .stripe{height:4px;background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 34%,var(--graphite) 34% 100%)}
+  .meta{font-size:12px;color:var(--silver);text-align:right}
+  .meta strong{color:#fff;font-family:var(--num);font-size:20px;display:block}
+
+  /* filtros */
+  .filters{position:sticky;top:0;z-index:5;background:rgba(243,242,239,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  .filters .wrap{padding:14px 24px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:10px;align-items:end}
+  .f label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 5px;font-weight:600}
+  .f select{width:100%;appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%230e0e12'/%3E%3C/svg%3E") no-repeat right 10px center;border:1px solid var(--line);border-radius:10px;padding:9px 28px 9px 10px;font:500 14px var(--font);color:var(--ink);cursor:pointer}
+  .f select:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+  .f select.on{border-color:var(--red);box-shadow:inset 0 -2px 0 var(--red)}
+  .btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:10px;padding:9px 14px;font:600 13px var(--font);cursor:pointer;white-space:nowrap}
+  .btn:disabled{opacity:.35;cursor:default}
+  .status-line{max-width:1240px;margin:0 auto;padding:12px 24px 0;font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-height:36px}
+  .chip{background:var(--ink);color:#fff;border-radius:999px;padding:3px 6px 3px 10px;font-size:12px;display:inline-flex;align-items:center;gap:6px}
+  .chip button{background:#ffffff26;border:0;color:#fff;border-radius:999px;width:18px;height:18px;cursor:pointer;line-height:18px;padding:0;font-size:12px}
+
+  /* KPIs */
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:14px}
+  .kpi{background:var(--card);border-radius:var(--radius);padding:16px 18px;border:1px solid var(--line);position:relative;overflow:hidden}
+  .kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--graphite)}
+  .kpi.red:before{background:var(--red)}
+  .kpi .l{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .kpi .v{font-family:var(--num);font-size:30px;font-weight:600;margin-top:6px;letter-spacing:-.01em;white-space:nowrap}
+  .kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
+
+  /* perguntas */
+  .grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin-top:14px}
+  .card{background:var(--card);border-radius:var(--radius);border:1px solid var(--line);padding:18px 20px 20px}
+  .card.wide{grid-column:1/-1}
+  .q{display:flex;gap:12px;align-items:flex-start}
+  .qn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font:700 14px var(--num);display:grid;place-items:center}
+  .q h2{font-size:17px;margin:3px 0 0;line-height:1.3}
+  .why{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+  .answer{margin:14px 0 14px;padding:10px 12px;background:#faf5f6;border-left:3px solid var(--red);border-radius:6px;font-size:13.5px;line-height:1.45}
+  .answer b{font-weight:700}
+  .sub{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:14px 0 8px}
+  .bars{display:flex;flex-direction:column;gap:7px}
+  .bar{display:grid;grid-template-columns:150px 1fr 118px;gap:10px;align-items:center;background:none;border:0;padding:3px 4px;border-radius:8px;font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
+  .bar:hover{background:#f6f5f2}
+  .bar.sel{background:#fbeff1}
+  .bar .n{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar .t{height:18px;background:#efeee9;border-radius:5px;overflow:hidden}
+  .bar .t i{display:block;height:100%;background:var(--graphite);border-radius:5px;transition:width .35s ease}
+  .bar.top .t i{background:var(--red)}
+  .bar .x{font:600 13px var(--num);text-align:right;white-space:nowrap}
+  .bar .x small{display:block;font:400 11px var(--font);color:var(--muted)}
+  .bars.static .bar{cursor:default}
+  .bars.static .bar:hover{background:none}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:10px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:#efeee9;color:var(--graphite);margin-left:6px;font-weight:600}
+
+  /* etapa da entrega */
+  .stack{display:flex;height:30px;border-radius:8px;overflow:hidden;margin-top:12px;background:#efeee9}
+  .stack span{display:block;height:100%;transition:width .35s ease}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12.5px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+  /* tabela */
+  .tablewrap{max-height:380px;overflow:auto;margin-top:12px;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th{position:sticky;top:0;background:var(--ink);color:#fff;text-align:left;font-weight:600;padding:9px 10px;cursor:pointer;white-space:nowrap;font-size:12px;letter-spacing:.03em}
+  th.num,td.num{text-align:right}
+  td{padding:7px 10px;border-top:1px solid var(--line);white-space:nowrap}
+  tr:nth-child(even) td{background:#faf9f7}
+  .pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px}
+  .muted{color:var(--muted)}
+  .empty{padding:30px;text-align:center;color:var(--muted)}
+  footer{max-width:1240px;margin:0 auto;padding:6px 24px 36px;font-size:12px;color:var(--muted);line-height:1.6}
+
+  @media (max-width:980px){
+    .filters .wrap{grid-template-columns:repeat(3,1fr)}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .grid,.two{grid-template-columns:1fr}
+    .filters{position:static}
+  }
+  @media (max-width:560px){
+    .filters .wrap{grid-template-columns:1fr 1fr}
+    .bar{grid-template-columns:100px 1fr 96px}
+    h1{font-size:24px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Porsche · Vendas nos EUA · base sanitizada</p>
+      <h1>Onde está a receita da Porsche — <span class="accent">e o que falta entregar?</span></h1>
+      <p class="lede">100 vendas de veículos. Escolha os filtros ou clique nas barras para recortar o painel. Todos os valores estão em dólares (US$).</p>
+    </div>
+    <div class="meta"><span>vendas no recorte</span><strong id="metaCount">100</strong></div>
+  </div>
+  <div class="stripe"></div>
+</header>
+
+<section class="filters" aria-label="Filtros">
+  <div class="wrap">
+    <div class="f"><label for="fFamilia">Família</label><select id="fFamilia" data-key="familia"></select></div>
+    <div class="f"><label for="fModelo">Modelo</label><select id="fModelo" data-key="modelo"></select></div>
+    <div class="f"><label for="fEstado">Estado</label><select id="fEstado" data-key="estado"></select></div>
+    <div class="f"><label for="fAno">Ano do modelo</label><select id="fAno" data-key="ano"></select></div>
+    <div class="f"><label for="fPagamento">Pagamento</label><select id="fPagamento" data-key="pagamento"></select></div>
+    <div class="f"><label for="fEtapa">Etapa da entrega</label><select id="fEtapa" data-key="etapa"></select></div>
+    <button class="btn" id="btnClear" type="button">Limpar filtros</button>
+  </div>
+</section>
+<div class="status-line" id="chips" aria-live="polite"></div>
+
+<main class="wrap">
+  <section class="kpis" aria-label="Indicadores">
+    <div class="kpi red"><div class="l">Receita</div><div class="v" id="kReceita">–</div><div class="s" id="kReceitaS">–</div></div>
+    <div class="kpi"><div class="l">Vendas</div><div class="v" id="kVendas">–</div><div class="s" id="kVendasS">–</div></div>
+    <div class="kpi"><div class="l">Ticket médio</div><div class="v" id="kTicket">–</div><div class="s" id="kTicketS">–</div></div>
+    <div class="kpi red"><div class="l">Receita a entregar</div><div class="v" id="kAberta">–</div><div class="s" id="kAbertaS">–</div></div>
+    <div class="kpi"><div class="l">Canceladas</div><div class="v" id="kCanc">–</div><div class="s" id="kCancS">–</div></div>
+  </section>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="q1">
+      <div class="q"><div class="qn">1</div><div>
+        <h2 id="q1">Quais famílias e modelos trazem mais receita?</h2>
+        <p class="why">Mostra onde concentrar estoque, test-drives e campanhas.</p>
+      </div></div>
+      <div class="answer" id="a1"></div>
+      <div class="sub">Receita por família <span class="tag">clique para filtrar</span></div>
+      <div class="bars" id="cFamilia"></div>
+      <div class="sub">Top 5 modelos por receita</div>
+      <div class="bars static" id="cModelo"></div>
+    </section>
+
+    <section class="card" aria-labelledby="q2">
+      <div class="q"><div class="qn">2</div><div>
+        <h2 id="q2">Em quais estados a receita se concentra?</h2>
+        <p class="why">Mostra quais mercados merecem mais concessionárias e equipe.</p>
+      </div></div>
+      <div class="answer" id="a2"></div>
+      <div class="sub">Top 10 estados por receita <span class="tag">clique para filtrar</span></div>
+      <div class="bars" id="cEstado"></div>
+    </section>
+
+    <section class="card wide" aria-labelledby="q3">
+      <div class="q"><div class="qn">3</div><div>
+        <h2 id="q3">Como os clientes pagam — e quanto cada forma vale?</h2>
+        <p class="why">Mostra se vale reforçar parcerias de financiamento e leasing ou priorizar o pagamento direto.</p>
+      </div></div>
+      <div class="answer" id="a3"></div>
+      <div class="two">
+        <div>
+          <div class="sub">Receita por forma de pagamento <span class="tag">clique para filtrar</span></div>
+          <div class="bars" id="cPagamento"></div>
+        </div>
+        <div>
+          <div class="sub">Ticket médio por forma de pagamento</div>
+          <div class="bars static" id="cTicketPag"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card wide" aria-labelledby="qx">
+      <div class="q"><div class="qn" style="background:var(--graphite)">+</div><div>
+        <h2 id="qx">Em que etapa da entrega está a receita vendida?</h2>
+        <p class="why">Receita fora de "Entregue" ainda depende da operação para virar caixa.</p>
+      </div></div>
+      <div class="stack" id="cEtapa" role="img"></div>
+      <div class="legend" id="lEtapa"></div>
+    </section>
+
+    <section class="card wide" aria-labelledby="qt">
+      <h2 id="qt" style="font-size:17px;margin:0">Vendas no recorte</h2>
+      <p class="why">Clique no título de uma coluna para ordenar. Datas inválidas na base aparecem como “—”.</p>
+      <div class="tablewrap"><table id="tbl">
+        <thead><tr>
+          <th data-k="id" class="num">#</th><th data-k="data">Data</th><th data-k="modelo">Modelo</th><th data-k="ano" class="num">Ano</th>
+          <th data-k="preco" class="num">Preço (US$)</th><th data-k="milhas" class="num">Milhas</th><th data-k="pagamento">Pagamento</th>
+          <th data-k="cidade">Cidade</th><th data-k="estado">UF</th><th data-k="etapa">Etapa</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+  </div>
+</main>
+<footer>
+  <strong>Fonte:</strong> planilha “Porsche (sanitizada)” do desafio da DIO, 100 vendas. Foram usadas só as colunas sanitizadas; nomes de clientes e vendedores foram retirados.
+  <strong>Regras:</strong> receita, vendas e ticket médio consideram as vendas <em>não canceladas</em>; “Receita a entregar” soma as vendas em aprovação ou a caminho.
+  Dados fictícios de estudo, sem relação com a Porsche AG.
+</footer>
+
+<script>
+const DATA = [{"id":6,"data":null,"familia":"718","modelo":"718 Cayman","ano":2022,"preco":79500.0,"milhas":9800,"pagamento":"Cartão de crédito","cidade":"Boston","estado":"MA","status":"Delivered","etapa":"Entregue"},{"id":7,"data":"2024-03-14","familia":"911","modelo":"911 Turbo S","ano":2024,"preco":235000.0,"milhas":1200,"pagamento":"Wire transfer","cidade":"Seattle","estado":"WA","status":"Delivered","etapa":"Entregue"},{"id":8,"data":"2024-04-18","familia":"Cayenne","modelo":"Cayenne Coupe","ano":2023,"preco":112750.0,"milhas":6400,"pagamento":"Financiamento","cidade":"Austin","estado":"TX","status":"In Transit","etapa":"A caminho"},{"id":9,"data":null,"familia":"Macan","modelo":"Macan S","ano":2021,"preco":68900.0,"milhas":28,"pagamento":"Dinheiro","cidade":"Denver","estado":"CO","status":"Pending","etapa":"Em aprovação"},{"id":10,"data":"2024-05-22","familia":"Taycan","modelo":"Taycan 4S","ano":2024,"preco":121000.0,"milhas":0,"pagamento":"Transferência bancária","cidade":"Los Angeles","estado":"CA","status":"Delivered","etapa":"Entregue"},{"id":11,"data":"2024-08-06","familia":"Panamera","modelo":"Panamera 4","ano":2023,"preco":104500.0,"milhas":14500,"pagamento":"Cartão de crédito","cidade":"Miami","estado":"FL","status":"Cancelled","etapa":"Cancelada"},{"id":12,"data":"2024-07-11","familia":"911","modelo":"911 Carrera S","ano":2020,"preco":96300.0,"milhas":41000,"pagamento":"Leasing","cidade":"New York","estado":"NY","status":"Delivered","etapa":"Entregue"},{"id":13,"data":null,"familia":"Cayenne","modelo":"Cayenne E-Hybrid","ano":2022,"preco":89750.0,"milhas":11744,"pagamento":"Wire transfer","cidade":"San Diego","estado":"CA","status":"Pending Approval","etapa":"Em aprovação"},{"id":14,"data":"2024-08-19","familia":"718","modelo":"718 Boxster","ano":2021,"preco":73500.0,"milhas":22300,"pagamento":"Cartão de débito","cidade":"Chicago","estado":"IL","status":"Shipped","etapa":"A caminho"},{"id":15,"data":"2024-09-02","familia":"Macan","modelo":"Macan GTS","ano":2024,"preco":95000.0,"milhas":3500,"pagamento":"Financiamento","cidade":"Phoenix","estado":"AZ","status":"In Transit","etapa":"A caminho"},{"id":16,"data":"2024-09-17","familia":"Taycan","modelo":"Taycan Turbo","ano":2023,"preco":153200.5,"milhas":11,"pagamento":"ACH","cidade":"Dallas","estado":"TX","status":"Delivered","etapa":"Entregue"},{"id":17,"data":null,"familia":"911","modelo":"911 GT3","ano":2024,"preco":241000.0,"milhas":750,"pagamento":"Wire transfer","cidade":"Las Vegas","estado":"NV","status":"Pending","etapa":"Em aprovação"},{"id":18,"data":"2024-05-11","familia":"Panamera","modelo":"Panamera Turbo S","ano":2022,"preco":132000.0,"milhas":19250,"pagamento":"Dinheiro","cidade":"San Jose","estado":"CA","status":"Delivered","etapa":"Entregue"},{"id":19,"data":"2024-12-12","familia":"Cayenne","modelo":"Cayenne Turbo GT","ano":2024,"preco":188000.0,"milhas":2100,"pagamento":"Cripto","cidade":"Houston","estado":"TX","status":"Awaiting Delivery","etapa":"A caminho"},{"id":20,"data":"2024-12-25","familia":"911","modelo":"911 Carrera Cabriolet","ano":2023,"preco":127800.0,"milhas":12000,"pagamento":"Cartão de crédito","cidade":"Atlanta","estado":"GA","status":"Delivered","etapa":"Entregue"},{"id":21,"data":"2025-01-06","familia":"Macan","modelo":"Macan","ano":2021,"preco":58900.0,"milhas":33700,"pagamento":"Transferência bancária","cidade":"Orlando","estado":"FL","status":"Pending","etapa":"Em aprovação"},{"id":22,"data":null,"familia":"718","modelo":"718 Spyder RS","ano":2024,"preco":164000.0,"milhas":900,"pagamento":"Financiamento","cidade":"Portland","estado":"OR","status":"In Transit","etapa":"A caminho"},{"id":23,"data":"2025-02-14","familia":"Taycan","modelo":"Taycan Cross Turismo","ano":2023,"preco":118500.0,"milhas":7800,"pagamento":"Wire transfer","cidade":"Charlotte","estado":"NC","status":"Delivered","etapa":"Entregue"},{"id":24,"data":null,"familia":"Cayenne","modelo":"Cayenne S","ano":2022,"preco":91300.0,"milhas":16000,"pagamento":"Cartão de crédito","cidade":"Nashville","estado":"TN","status":"Pending","etapa":"Em aprovação"},{"id":25,"data":"2025-03-21","familia":"911","modelo":"911 Targa 4S","ano":2024,"preco":158750.0,"milhas":2500,"pagamento":"Leasing","cidade":"Minneapolis","estado":"MN","status":"Delivered","etapa":"Entregue"},{"id":26,"data":"2025-03-28","familia":"Panamera","modelo":"Panamera","ano":2020,"preco":72000.0,"milhas":49000,"pagamento":"Transferência bancária","cidade":"Philadelphia","estado":"PA","status":"Cancelled","etapa":"Cancelada"},{"id":27,"data":"2025-04-09","familia":"Macan","modelo":"Macan Electric","ano":2025,"preco":86500.0,"milhas":0,"pagamento":"Wire transfer","cidade":"San Antonio","estado":"TX","status":"Delivered","etapa":"Entregue"},{"id":28,"data":null,"familia":"911","modelo":"911 Dakar","ano":2024,"preco":270000.0,"milhas":1050,"pagamento":"Dinheiro","cidade":"Salt Lake City","estado":"UT","status":"Awaiting Pickup","etapa":"A caminho"},{"id":29,"data":"2025-05-12","familia":"Taycan","modelo":"Taycan GTS","ano":2023,"preco":139000.0,"milhas":6250,"pagamento":"Financiamento","cidade":"Raleigh","estado":"NC","status":"In Transit","etapa":"A caminho"},{"id":30,"data":"2025-06-18","familia":"Cayenne","modelo":"Cayenne","ano":2021,"preco":76800.0,"milhas":38400,"pagamento":"Cartão de crédito","cidade":"Detroit","estado":"MI","status":"Delivered","etapa":"Entregue"},{"id":31,"data":null,"familia":"718","modelo":"718 Cayman GT4 RS","ano":2024,"preco":173600.0,"milhas":400,"pagamento":"Wire transfer","cidade":"Columbus","estado":"OH","status":"Pending","etapa":"Em aprovação"},{"id":32,"data":"2025-07-07","familia":"911","modelo":"911 Carrera GTS","ano":2022,"preco":119900.0,"milhas":13600,"pagamento":"Dinheiro","cidade":"Indianapolis","estado":"IN","status":"Delivered","etapa":"Entregue"},{"id":33,"data":"2025-07-22","familia":"Panamera","modelo":"Panamera 4 E-Hybrid","ano":2023,"preco":109250.0,"milhas":8900,"pagamento":"Leasing","cidade":"Fort Worth","estado":"TX","status":"In Transit","etapa":"A caminho"},{"id":34,"data":"2025-08-14","familia":"Macan","modelo":"Macan T","ano":2022,"preco":82000.0,"milhas":21750,"pagamento":"Wire transfer","cidade":"Jacksonville","estado":"FL","status":"Delivered","etapa":"Entregue"},{"id":35,"data":"2025-09-01","familia":"Taycan","modelo":"Taycan Turbo S","ano":2025,"preco":214000.0,"milhas":0,"pagamento":"Cripto","cidade":"San Diego","estado":"CA","status":"Pending Review","etapa":"Em aprovação"},{"id":36,"data":null,"familia":"911","modelo":"911 Carrera","ano":2024,"preco":124500.0,"milhas":4800,"pagamento":"Cartão de crédito","cidade":"Tampa","estado":"FL","status":"Delivered","etapa":"Entregue"},{"id":37,"data":"2025-09-18","familia":"Cayenne","modelo":"Cayenne S","ano":2023,"preco":98200.0,"milhas":12200,"pagamento":"Transferência bancária","cidade":"Sacramento","estado":"CA","status":"Pending","etapa":"Em aprovação"},{"id":38,"data":"2025-10-04","familia":"Macan","modelo":"Macan","ano":2022,"preco":67500.0,"milhas":24100,"pagamento":"Financiamento","cidade":"Cleveland","estado":"OH","status":"Delivered","etapa":"Entregue"},{"id":39,"data":"2025-10-12","familia":"Taycan","modelo":"Taycan","ano":2025,"preco":116900.0,"milhas":0,"pagamento":"Wire transfer","cidade":"Milwaukee","estado":"WI","status":"In Transit","etapa":"A caminho"},{"id":40,"data":"2025-10-29","familia":"Panamera","modelo":"Panamera 4S","ano":2024,"preco":112000.0,"milhas":10,"pagamento":"Dinheiro","cidade":"Kansas City","estado":"MO","status":"Delivered","etapa":"Entregue"},{"id":41,"data":"2025-02-11","familia":"718","modelo":"718 Boxster","ano":2021,"preco":74000.0,"milhas":31000,"pagamento":"Cartão de débito","cidade":"Omaha","estado":"NE","status":"Cancelled","etapa":"Cancelada"},{"id":42,"data":"2025-11-16","familia":"911","modelo":"911 Turbo","ano":2024,"preco":198300.0,"milhas":2400,"pagamento":"Wire transfer","cidade":"Albuquerque","estado":"NM","status":"Awaiting Delivery","etapa":"A caminho"},{"id":43,"data":null,"familia":"Cayenne","modelo":"Cayenne Coupe","ano":2023,"preco":103750.0,"milhas":6773,"pagamento":"Wire transfer","cidade":"Tucson","estado":"AZ","status":"Pending Approval","etapa":"Em aprovação"},{"id":44,"data":null,"familia":"Macan","modelo":"Macan GTS","ano":2024,"preco":93600.0,"milhas":5800,"pagamento":"Financiamento","cidade":"Fresno","estado":"CA","status":"Shipped","etapa":"A caminho"},{"id":45,"data":"2025-12-07","familia":"Taycan","modelo":"Taycan 4S","ano":2025,"preco":129000.0,"milhas":0,"pagamento":"ACH","cidade":"Virginia Beach","estado":"VA","status":"In Transit","etapa":"A caminho"},{"id":46,"data":"2025-12-22","familia":"Panamera","modelo":"Panamera Turbo","ano":2022,"preco":136000.0,"milhas":18400,"pagamento":"Cartão de crédito","cidade":"Colorado Springs","estado":"CO","status":"Delivered","etapa":"Entregue"},{"id":47,"data":null,"familia":"911","modelo":"911 GT3 RS","ano":2024,"preco":286500.0,"milhas":700,"pagamento":"Wire transfer","cidade":"Arlington","estado":"TX","status":"Pending","etapa":"Em aprovação"},{"id":48,"data":"2026-01-08","familia":"Cayenne","modelo":"Cayenne E-Hybrid","ano":2023,"preco":92800.0,"milhas":15000,"pagamento":"Leasing","cidade":"Bakersfield","estado":"CA","status":"Delivered","etapa":"Entregue"},{"id":49,"data":"2026-01-15","familia":"Macan","modelo":"Macan T","ano":2022,"preco":72400.0,"milhas":19750,"pagamento":"Dinheiro","cidade":"Mesa","estado":"AZ","status":"Awaiting Pickup","etapa":"A caminho"},{"id":50,"data":"2026-01-28","familia":"Taycan","modelo":"Taycan Turbo","ano":2025,"preco":158500.0,"milhas":3200,"pagamento":"Cripto","cidade":"Atlanta","estado":"GA","status":"Delivered","etapa":"Entregue"},{"id":51,"data":"2026-02-03","familia":"718","modelo":"718 Cayman","ano":2021,"preco":69900.0,"milhas":27600,"pagamento":"Transferência bancária","cidade":"Long Beach","estado":"CA","status":"Pending","etapa":"Em aprovação"},{"id":52,"data":null,"familia":"911","modelo":"911 Targa 4","ano":2024,"preco":141250.0,"milhas":2100,"pagamento":"Financiamento","cidade":"Oakland","estado":"CA","status":"In Transit","etapa":"A caminho"},{"id":53,"data":"2026-02-19","familia":"Panamera","modelo":"Panamera","ano":2020,"preco":71500.0,"milhas":52000,"pagamento":"Wire transfer","cidade":"Tulsa","estado":"OK","status":"Delivered","etapa":"Entregue"},{"id":54,"data":"2026-02-25","familia":"Cayenne","modelo":"Cayenne Turbo","ano":2023,"preco":146800.0,"milhas":11300,"pagamento":"Cartão de crédito","cidade":"Wichita","estado":"KS","status":"Pending","etapa":"Em aprovação"},{"id":55,"data":"2026-03-01","familia":"Macan","modelo":"Macan Electric","ano":2025,"preco":89700.0,"milhas":0,"pagamento":"Leasing","cidade":"New Orleans","estado":"LA","status":"Delivered","etapa":"Entregue"},{"id":56,"data":"2026-03-14","familia":"911","modelo":"911 Carrera S","ano":2022,"preco":104600.0,"milhas":15900,"pagamento":"Transferência bancária","cidade":"Honolulu","estado":"HI","status":"Cancelled","etapa":"Cancelada"},{"id":57,"data":null,"familia":"Taycan","modelo":"Taycan GTS","ano":2024,"preco":142000.0,"milhas":6600,"pagamento":"Wire transfer","cidade":"Anaheim","estado":"CA","status":"Delivered","etapa":"Entregue"},{"id":58,"data":"2026-04-08","familia":"Cayenne","modelo":"Cayenne","ano":2021,"preco":78400.0,"milhas":40250,"pagamento":"Dinheiro","cidade":"Henderson","estado":"NV","status":"Awaiting Review","etapa":"Em aprovação"},{"id":59,"data":null,"familia":"718","modelo":"718 Spyder RS","ano":2025,"preco":169000.0,"milhas":850,"pagamento":"Financiamento","cidade":"Lexington","estado":"KY","status":"In Transit","etapa":"A caminho"},{"id":60,"data":"2026-04-21","familia":"911","modelo":"911 Dakar","ano":2024,"preco":268900.0,"milhas":1400,"pagamento":"Cartão de crédito","cidade":"Riverside","estado":"CA","status":"Delivered","etapa":"Entregue"},{"id":61,"data":"2026-04-29","familia":"Panamera","modelo":"Panamera 4","ano":2023,"preco":101300.0,"milhas":12700,"pagamento":"Wire transfer","cidade":"Corpus Christi","estado":"TX","status":"Pending","etapa":"Em aprovação"},{"id":62,"data":"2026-05-05","familia":"Macan","modelo":"Macan S","ano":2021,"preco":66750.0,"milhas":29800,"pagamento":"Dinheiro","cidade":"St. Louis","estado":"MO","status":"Delivered","etapa":"Entregue"},{"id":63,"data":"2026-05-14","familia":"Taycan","modelo":"Taycan Cross Turismo","ano":2024,"preco":127900.0,"milhas":7500,"pagamento":"Leasing","cidade":"Pittsburgh","estado":"PA","status":"In Transit","etapa":"A caminho"},{"id":64,"data":"2026-05-23","familia":"Cayenne","modelo":"Cayenne Turbo GT","ano":2025,"preco":200000.0,"milhas":1950,"pagamento":"Wire transfer","cidade":"Cincinnati","estado":"OH","status":"Delivered","etapa":"Entregue"},{"id":65,"data":"2026-06-02","familia":"911","modelo":"911 Carrera Cabriolet","ano":2023,"preco":132000.0,"milhas":8800,"pagamento":"Cripto","cidade":"Anchorage","estado":"AK","status":"Pending Review","etapa":"Em aprovação"},{"id":66,"data":"2026-06-15","familia":"718","modelo":"718 Cayman GT4 RS","ano":2024,"preco":176400.0,"milhas":600,"pagamento":"Cartão de crédito","cidade":"Plano","estado":"TX","status":"Delivered","etapa":"Entregue"},{"id":67,"data":null,"familia":"Panamera","modelo":"Panamera 4 E-Hybrid","ano":2022,"preco":108500.0,"milhas":16200,"pagamento":"Transferência bancária","cidade":"Newark","estado":"NJ","status":"Cancelled","etapa":"Cancelada"},{"id":68,"data":"2026-07-07","familia":"Macan","modelo":"Macan","ano":2021,"preco":59000.0,"milhas":36000,"pagamento":"Financiamento","cidade":"Greensboro","estado":"NC","status":"Awaiting Delivery","etapa":"A caminho"},{"id":69,"data":"2026-07-20","familia":"Taycan","modelo":"Taycan Turbo S","ano":2025,"preco":218000.0,"milhas":0,"pagamento":"Wire transfer","cidade":"Lincoln","estado":"NE","status":"Pending","etapa":"Em aprovação"},{"id":70,"data":null,"familia":"Cayenne","modelo":"Cayenne S","ano":2024,"preco":99950.0,"milhas":5300,"pagamento":"Cartão de débito","cidade":"Jersey City","estado":"NJ","status":"Delivered","etapa":"Entregue"},{"id":71,"data":"2026-04-08","familia":"911","modelo":"911 Carrera GTS","ano":2024,"preco":121750.0,"milhas":5872,"pagamento":"Cartão de crédito","cidade":"Chandler","estado":"AZ","status":"Delivered","etapa":"Entregue"},{"id":72,"data":"2026-08-18","familia":"718","modelo":"718 Boxster GTS","ano":2023,"preco":91500.0,"milhas":13300,"pagamento":"Leasing","cidade":"Reno","estado":"NV","status":"Shipped","etapa":"A caminho"},{"id":73,"data":"2026-08-31","familia":"Panamera","modelo":"Panamera Turbo S","ano":2022,"preco":134000.0,"milhas":20100,"pagamento":"Wire transfer","cidade":"Buffalo","estado":"NY","status":"In Transit","etapa":"A caminho"},{"id":74,"data":"2026-09-09","familia":"Macan","modelo":"Macan GTS","ano":2024,"preco":96800.0,"milhas":0,"pagamento":"ACH","cidade":"Durham","estado":"NC","status":"Delivered","etapa":"Entregue"},{"id":75,"data":"2026-09-17","familia":"Taycan","modelo":"Taycan 4S","ano":2025,"preco":131600.0,"milhas":2900,"pagamento":"Wire transfer","cidade":"Laredo","estado":"TX","status":"Pending Approval","etapa":"Em aprovação"},{"id":76,"data":"2026-09-28","familia":"Cayenne","modelo":"Cayenne E-Hybrid","ano":2023,"preco":94300.0,"milhas":13100,"pagamento":"Dinheiro","cidade":"Madison","estado":"WI","status":"Delivered","etapa":"Entregue"},{"id":77,"data":"2026-10-06","familia":"911","modelo":"911 Turbo S","ano":2025,"preco":242000.0,"milhas":1100,"pagamento":"Cripto","cidade":"Lubbock","estado":"TX","status":"Awaiting Pickup","etapa":"A caminho"},{"id":78,"data":"2026-10-16","familia":"718","modelo":"718 Cayman S","ano":2022,"preco":82750.0,"milhas":22500,"pagamento":"Cartão de crédito","cidade":"Toledo","estado":"OH","status":"Cancelled","etapa":"Cancelada"},{"id":79,"data":"2026-10-29","familia":"Macan","modelo":"Macan Electric","ano":2026,"preco":91300.0,"milhas":0,"pagamento":"Wire transfer","cidade":"Irvine","estado":"CA","status":"Delivered","etapa":"Entregue"},{"id":80,"data":"2026-11-03","familia":"Panamera","modelo":"Panamera","ano":2021,"preco":79900.0,"milhas":44800,"pagamento":"Financiamento","cidade":"Garland","estado":"TX","status":"Pending","etapa":"Em aprovação"},{"id":81,"data":null,"familia":"Cayenne","modelo":"Cayenne Coupe","ano":2024,"preco":111000.0,"milhas":6700,"pagamento":"Transferência bancária","cidade":"Irving","estado":"TX","status":"In Transit","etapa":"A caminho"},{"id":82,"data":"2026-12-11","familia":"911","modelo":"911 Targa 4S","ano":2023,"preco":156500.0,"milhas":4200,"pagamento":"Dinheiro","cidade":"Chesapeake","estado":"VA","status":"Delivered","etapa":"Entregue"},{"id":83,"data":"2026-12-24","familia":"Taycan","modelo":"Taycan","ano":2025,"preco":119900.0,"milhas":1250,"pagamento":"Leasing","cidade":"Scottsdale","estado":"AZ","status":"Pending","etapa":"Em aprovação"},{"id":84,"data":null,"familia":"Macan","modelo":"Macan T","ano":2022,"preco":73200.0,"milhas":18600,"pagamento":"Wire transfer","cidade":"Norfolk","estado":"VA","status":"Delivered","etapa":"Entregue"},{"id":85,"data":"2026-12-28","familia":"911","modelo":"911 GT3","ano":2024,"preco":224000.0,"milhas":3000,"pagamento":"Wire transfer","cidade":"Boise","estado":"ID","status":"Awaiting Delivery","etapa":"A caminho"},{"id":86,"data":"2027-01-15","familia":"911","modelo":"911 Carrera","ano":2024,"preco":126900.0,"milhas":7200,"pagamento":"Cartão de crédito","cidade":"Orlando","estado":"FL","status":"Delivered","etapa":"Entregue"},{"id":87,"data":"2027-01-29","familia":"Cayenne","modelo":"Cayenne","ano":2023,"preco":84500.0,"milhas":21400,"pagamento":"Transferência bancária","cidade":"San Jose","estado":"CA","status":"Pending","etapa":"Em aprovação"},{"id":88,"data":"2027-02-11","familia":"Macan","modelo":"Macan S","ano":2022,"preco":69800.0,"milhas":26300,"pagamento":"Financiamento","cidade":"Tampa","estado":"FL","status":"Delivered","etapa":"Entregue"},{"id":89,"data":null,"familia":"Taycan","modelo":"Taycan 4S","ano":2025,"preco":132700.0,"milhas":0,"pagamento":"Wire transfer","cidade":"Denver","estado":"CO","status":"In Transit","etapa":"A caminho"},{"id":90,"data":"2027-03-05","familia":"Panamera","modelo":"Panamera","ano":2021,"preco":81000.0,"milhas":42,"pagamento":"Dinheiro","cidade":"Austin","estado":"TX","status":"Delivered","etapa":"Entregue"},{"id":91,"data":"2027-03-18","familia":"718","modelo":"718 Cayman","ano":2023,"preco":78900.0,"milhas":17500,"pagamento":"Cartão de débito","cidade":"Seattle","estado":"WA","status":"Cancelled","etapa":"Cancelada"},{"id":92,"data":"2027-04-02","familia":"911","modelo":"911 Turbo S","ano":2026,"preco":249300.0,"milhas":900,"pagamento":"Wire transfer","cidade":"Boston","estado":"MA","status":"Awaiting Delivery","etapa":"A caminho"},{"id":93,"data":null,"familia":"Cayenne","modelo":"Cayenne Coupe","ano":2024,"preco":108750.0,"milhas":5530,"pagamento":"Wire transfer","cidade":"Phoenix","estado":"AZ","status":"Pending Approval","etapa":"Em aprovação"},{"id":94,"data":null,"familia":"Macan","modelo":"Macan Electric","ano":2026,"preco":92600.0,"milhas":0,"pagamento":"Financiamento","cidade":"Chicago","estado":"IL","status":"Shipped","etapa":"A caminho"},{"id":95,"data":"2027-05-12","familia":"Taycan","modelo":"Taycan Turbo","ano":2025,"preco":164000.0,"milhas":0,"pagamento":"ACH","cidade":"Dallas","estado":"TX","status":"In Transit","etapa":"A caminho"},{"id":96,"data":"2027-05-27","familia":"Panamera","modelo":"Panamera 4S","ano":2024,"preco":119000.0,"milhas":13400,"pagamento":"Cartão de crédito","cidade":"San Francisco","estado":"CA","status":"Delivered","etapa":"Entregue"},{"id":97,"data":null,"familia":"911","modelo":"911 GT3","ano":2026,"preco":232500.0,"milhas":1700,"pagamento":"Wire transfer","cidade":"Las Vegas","estado":"NV","status":"Pending","etapa":"Em aprovação"},{"id":98,"data":"2027-06-18","familia":"Cayenne","modelo":"Cayenne E-Hybrid","ano":2023,"preco":96800.0,"milhas":14000,"pagamento":"Leasing","cidade":"Charlotte","estado":"NC","status":"Delivered","etapa":"Entregue"},{"id":99,"data":"2027-07-03","familia":"Macan","modelo":"Macan T","ano":2022,"preco":74400.0,"milhas":20750,"pagamento":"Dinheiro","cidade":"Mesa","estado":"AZ","status":"Awaiting Pickup","etapa":"A caminho"},{"id":100,"data":"2027-07-22","familia":"Taycan","modelo":"Taycan GTS","ano":2025,"preco":148500.0,"milhas":5200,"pagamento":"Cripto","cidade":"Atlanta","estado":"GA","status":"Delivered","etapa":"Entregue"},{"id":101,"data":"2027-08-08","familia":"718","modelo":"718 Boxster","ano":2021,"preco":71900.0,"milhas":29600,"pagamento":"Transferência bancária","cidade":"Long Beach","estado":"CA","status":"Pending","etapa":"Em aprovação"},{"id":102,"data":null,"familia":"911","modelo":"911 Targa 4","ano":2024,"preco":143250.0,"milhas":3100,"pagamento":"Financiamento","cidade":"Oakland","estado":"CA","status":"In Transit","etapa":"A caminho"},{"id":103,"data":"2027-09-19","familia":"Panamera","modelo":"Panamera Turbo","ano":2020,"preco":137500.0,"milhas":48000,"pagamento":"Wire transfer","cidade":"Tulsa","estado":"OK","status":"Delivered","etapa":"Entregue"},{"id":104,"data":"2027-09-25","familia":"Cayenne","modelo":"Cayenne Turbo GT","ano":2025,"preco":204800.0,"milhas":3300,"pagamento":"Cartão de crédito","cidade":"Wichita","estado":"KS","status":"Pending","etapa":"Em aprovação"},{"id":105,"data":"2027-10-01","familia":"911","modelo":"911 Dakar","ano":2024,"preco":271700.0,"milhas":1050,"pagamento":"Leasing","cidade":"New Orleans","estado":"LA","status":"Delivered","etapa":"Entregue"}];
+
+const ETAPAS = [
+  {k:"Entregue", c:"#2f7d4f"},
+  {k:"A caminho", c:"#3a3a40"},
+  {k:"Em aprovação", c:"#b7791f"},
+  {k:"Cancelada", c:"#c8102e"}
+];
+const FAM_ORDER = ["911","718","Cayenne","Macan","Panamera","Taycan"];
+const state = {familia:"", modelo:"", estado:"", ano:"", pagamento:"", etapa:""};
+const LABEL = {familia:"Família", modelo:"Modelo", estado:"Estado", ano:"Ano", pagamento:"Pagamento", etapa:"Etapa"};
+let sort = {k:"preco", dir:-1};
+
+const usd0 = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+const nf = new Intl.NumberFormat("pt-BR");
+const money = v => usd0.format(v);
+const short = v => v >= 1e6 ? "US$ " + (v/1e6).toLocaleString("pt-BR",{maximumFractionDigits:2}) + " mi"
+                 : v >= 1e3 ? "US$ " + Math.round(v/1e3).toLocaleString("pt-BR") + " mil" : "US$ " + Math.round(v).toLocaleString("pt-BR");
+const pct = v => (v*100).toLocaleString("pt-BR",{maximumFractionDigits:0}) + "%";
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+
+function filtered(except){
+  return DATA.filter(r => Object.keys(state).every(k => k===except || !state[k] || String(r[k])===state[k]));
+}
+function group(rows, key){
+  const m = new Map();
+  rows.forEach(r => {
+    const g = m.get(r[key]) || {k:r[key], n:0, v:0};
+    g.n++; g.v += r.preco; m.set(r[key], g);
+  });
+  return [...m.values()];
+}
+
+function fillSelect(id, key, values, fmt){
+  const el = document.getElementById(id);
+  const cur = state[key];
+  el.innerHTML = `<option value="">Todos</option>` + values.map(v => `<option value="${esc(v)}">${esc(fmt?fmt(v):v)}</option>`).join("");
+  el.value = values.map(String).includes(cur) ? cur : "";
+  if (el.value !== cur) state[key] = "";
+  el.classList.toggle("on", !!el.value);
+}
+function refreshSelects(){
+  const uniq = (key, rows) => [...new Set(rows.map(r => r[key]))];
+  fillSelect("fFamilia","familia", FAM_ORDER.filter(f => DATA.some(r=>r.familia===f)));
+  const modelRows = state.familia ? DATA.filter(r=>r.familia===state.familia) : DATA;
+  fillSelect("fModelo","modelo", uniq("modelo", modelRows).sort());
+  fillSelect("fEstado","estado", uniq("estado", DATA).sort());
+  fillSelect("fAno","ano", uniq("ano", DATA).sort((a,b)=>b-a).map(String));
+  fillSelect("fPagamento","pagamento", uniq("pagamento", DATA).sort((a,b)=>a.localeCompare(b,"pt-BR")));
+  fillSelect("fEtapa","etapa", ETAPAS.map(e=>e.k));
+}
+
+function bars(elId, items, opts){
+  const el = document.getElementById(elId);
+  if (!items.length){ el.innerHTML = `<div class="empty">Nenhuma venda neste recorte.</div>`; return; }
+  const max = Math.max(...items.map(i => i.val)) || 1;
+  el.innerHTML = items.map((it, i) => {
+    const sel = opts.key && state[opts.key] === String(it.k);
+    const tag = opts.key ? "button" : "div";
+    const attrs = opts.key ? `type="button" data-key="${opts.key}" data-val="${esc(it.k)}" aria-pressed="${sel}" aria-label="${esc(it.label)}: ${esc(opts.fmt(it.val))}"` : "";
+    return `<${tag} class="bar${i===0?" top":""}${sel?" sel":""}" ${attrs}>
+      <span class="n" title="${esc(it.label)}">${esc(it.label)}</span>
+      <span class="t"><i style="width:${Math.max(2, it.val/max*100)}%"></i></span>
+      <span class="x">${opts.fmt(it.val)}<small>${it.note||""}</small></span>
+    </${tag}>`;
+  }).join("");
+}
+
+let render = function(){
+  refreshSelects();
+  const rows = filtered();
+  const ativos = rows.filter(r => r.etapa !== "Cancelada");
+  const canc = rows.filter(r => r.etapa === "Cancelada");
+  const receita = ativos.reduce((s,r)=>s+r.preco,0);
+  const aberta = ativos.filter(r => r.etapa !== "Entregue").reduce((s,r)=>s+r.preco,0);
+  const entregue = receita - aberta;
+
+  // KPIs
+  document.getElementById("metaCount").textContent = nf.format(rows.length);
+  document.getElementById("kReceita").textContent = short(receita);
+  document.getElementById("kReceitaS").textContent = money(receita) + " em vendas ativas";
+  document.getElementById("kVendas").textContent = nf.format(ativos.length);
+  document.getElementById("kVendasS").textContent = `de ${nf.format(rows.length)} no recorte (sem canceladas)`;
+  document.getElementById("kTicket").textContent = ativos.length ? short(receita/ativos.length) : "–";
+  document.getElementById("kTicketS").textContent = ativos.length ? money(receita/ativos.length) + " por carro" : "sem vendas ativas";
+  document.getElementById("kAberta").textContent = short(aberta);
+  document.getElementById("kAbertaS").textContent = receita ? `${pct(aberta/receita)} da receita ainda não entregue` : "–";
+  document.getElementById("kCanc").textContent = nf.format(canc.length);
+  document.getElementById("kCancS").textContent = canc.length ? short(canc.reduce((s,r)=>s+r.preco,0)) + " que deixaram de entrar" : "nenhuma no recorte";
+
+  // P1 — família (ignora o próprio filtro de família para manter a comparação)
+  const famRows = filtered("familia").filter(r => r.etapa !== "Cancelada");
+  const famTot = famRows.reduce((s,r)=>s+r.preco,0);
+  const fam = group(famRows,"familia").sort((a,b)=>b.v-a.v);
+  bars("cFamilia", fam.map(g => ({k:g.k, label:g.k, val:g.v, note:`${g.n} venda${g.n>1?"s":""} · ${pct(g.v/famTot)}`})), {key:"familia", fmt:short});
+  const mod = group(ativos,"modelo").sort((a,b)=>b.v-a.v).slice(0,5);
+  bars("cModelo", mod.map(g => ({k:g.k, label:g.k, val:g.v, note:`${g.n} venda${g.n>1?"s":""}`})), {fmt:short});
+  document.getElementById("a1").innerHTML = fam.length
+    ? `<b>${esc(fam[0].k)}</b> lidera com <b>${pct(fam[0].v/famTot)}</b> da receita (${short(fam[0].v)} em ${fam[0].n} vendas)` +
+      (fam[1] ? `, seguida de <b>${esc(fam[1].k)}</b> (${pct(fam[1].v/famTot)}).` : ".") +
+      (mod.length ? ` O modelo que mais faturou foi o <b>${esc(mod[0].k)}</b>.` : "")
+    : "Nenhuma venda ativa neste recorte.";
+
+  // P2 — estados
+  const estRows = filtered("estado").filter(r => r.etapa !== "Cancelada");
+  const estTot = estRows.reduce((s,r)=>s+r.preco,0);
+  const est = group(estRows,"estado").sort((a,b)=>b.v-a.v);
+  bars("cEstado", est.slice(0,10).map(g => ({k:g.k, label:g.k, val:g.v, note:`${g.n} venda${g.n>1?"s":""} · ${pct(g.v/estTot)}`})), {key:"estado", fmt:short});
+  if (est.length){
+    const top2 = est.slice(0,2).reduce((s,g)=>s+g.v,0);
+    document.getElementById("a2").innerHTML = `<b>${esc(est[0].k)}</b> é o maior mercado, com <b>${pct(est[0].v/estTot)}</b> da receita` +
+      (est[1] ? `. Junto com <b>${esc(est[1].k)}</b>, soma <b>${pct(top2/estTot)}</b>` : "") +
+      `. Há vendas em <b>${est.length}</b> estado${est.length>1?"s":""}.`;
+  } else document.getElementById("a2").textContent = "Nenhuma venda ativa neste recorte.";
+
+  // P3 — pagamento
+  const pagRows = filtered("pagamento").filter(r => r.etapa !== "Cancelada");
+  const pagTot = pagRows.reduce((s,r)=>s+r.preco,0);
+  const pag = group(pagRows,"pagamento").sort((a,b)=>b.v-a.v);
+  bars("cPagamento", pag.map(g => ({k:g.k, label:g.k, val:g.v, note:`${g.n} venda${g.n>1?"s":""} · ${pct(g.v/pagTot)}`})), {key:"pagamento", fmt:short});
+  const tk = pag.map(g => ({k:g.k, label:g.k, val:g.v/g.n, note:`${g.n} venda${g.n>1?"s":""}`})).sort((a,b)=>b.val-a.val);
+  bars("cTicketPag", tk, {fmt:short});
+  if (pag.length){
+    const credito = pag.filter(g => ["Financiamento","Leasing"].includes(g.k)).reduce((s,g)=>s+g.v,0);
+    document.getElementById("a3").innerHTML = `<b>${esc(pag[0].k)}</b> é a forma que mais traz receita (<b>${pct(pag[0].v/pagTot)}</b>). ` +
+      `Financiamento e leasing somam <b>${pct(credito/pagTot)}</b>. O maior ticket médio é de <b>${esc(tk[0].k)}</b> (${short(tk[0].val)}).`;
+  } else document.getElementById("a3").textContent = "Nenhuma venda ativa neste recorte.";
+
+  // Etapa
+  const etRows = rows; const etTot = etRows.reduce((s,r)=>s+r.preco,0) || 1;
+  const et = ETAPAS.map(e => ({...e, v: etRows.filter(r=>r.etapa===e.k).reduce((s,r)=>s+r.preco,0), n: etRows.filter(r=>r.etapa===e.k).length}));
+  document.getElementById("cEtapa").innerHTML = et.map(e => `<span style="width:${e.v/etTot*100}%;background:${e.c}" title="${e.k}: ${money(e.v)}"></span>`).join("");
+  document.getElementById("cEtapa").setAttribute("aria-label", et.map(e => `${e.k} ${pct(e.v/etTot)}`).join(", "));
+  document.getElementById("lEtapa").innerHTML = et.map(e => `<span><i style="background:${e.c}"></i><b>${e.k}</b> · ${short(e.v)} · ${pct(e.v/etTot)} · ${e.n} venda${e.n===1?"":"s"}</span>`).join("");
+
+  // Tabela
+  const sorted = [...rows].sort((a,b) => {
+    const x = a[sort.k], y = b[sort.k];
+    if (x === y) return 0; if (x === null) return 1; if (y === null) return -1;
+    return (typeof x === "number" ? x - y : String(x).localeCompare(String(y),"pt-BR")) * sort.dir;
+  });
+  const color = Object.fromEntries(ETAPAS.map(e=>[e.k,e.c]));
+  document.querySelector("#tbl tbody").innerHTML = sorted.length ? sorted.map(r => `<tr>
+    <td class="num muted">${r.id}</td><td>${r.data ? r.data.split("-").reverse().join("/") : "<span class='muted'>—</span>"}</td>
+    <td>${esc(r.modelo)}</td><td class="num">${r.ano}</td><td class="num">${money(r.preco)}</td><td class="num">${nf.format(r.milhas)}</td>
+    <td>${esc(r.pagamento)}</td><td>${esc(r.cidade)}</td><td>${esc(r.estado)}</td>
+    <td><span class="pill" style="background:${color[r.etapa]}1f;color:${color[r.etapa]}">${r.etapa}</span></td></tr>`).join("")
+    : `<tr><td colspan="10" class="empty">Nenhuma venda neste recorte.</td></tr>`;
+  document.querySelectorAll("#tbl th").forEach(th => th.textContent = th.textContent.replace(/ [▲▼]$/,"") + (th.dataset.k===sort.k ? (sort.dir>0?" ▲":" ▼") : ""));
+
+  // Chips
+  const act = Object.keys(state).filter(k => state[k]);
+  document.getElementById("chips").innerHTML = act.length
+    ? `<span>Filtros ativos:</span>` + act.map(k => `<span class="chip">${LABEL[k]}: ${esc(state[k])}<button type="button" data-clear="${k}" aria-label="Remover filtro ${LABEL[k]}">×</button></span>`).join("")
+    : `<span>Sem filtros — mostrando a base inteira (${DATA.length} vendas).</span>`;
+  document.getElementById("btnClear").disabled = !act.length;
+}
+
+;
+document.querySelectorAll(".filters select").forEach(s => s.addEventListener("change", e => {
+  state[e.target.dataset.key] = e.target.value;
+  if (e.target.dataset.key === "familia") state.modelo = "";
+  render();
+}));
+document.addEventListener("click", e => {
+  const b = e.target.closest("button.bar[data-key]");
+  if (b){ const k=b.dataset.key, v=b.dataset.val; state[k] = state[k]===v ? "" : v; if (k==="familia") state.modelo=""; render(); return; }
+  const c = e.target.closest("[data-clear]");
+  if (c){ state[c.dataset.clear] = ""; render(); return; }
+  const th = e.target.closest("#tbl th");
+  if (th){ const k = th.dataset.k; sort = {k, dir: sort.k===k ? -sort.dir : (["preco","ano","milhas","id"].includes(k)?-1:1)}; render(); }
+});
+document.getElementById("btnClear").addEventListener("click", () => { Object.keys(state).forEach(k => state[k]=""); render(); });
+
+// Filtros no endereço (#familia=911&estado=CA): dá para compartilhar um recorte pelo link
+const fromHash = () => { const p = new URLSearchParams(location.hash.slice(1)); Object.keys(state).forEach(k => state[k] = p.get(k) || ""); };
+const _render = render;
+render = function(){ _render(); const p = new URLSearchParams(); Object.keys(state).forEach(k => state[k] && p.set(k, state[k]));
+  const h = p.toString(); if (("#"+h) !== location.hash && !(h==="" && location.hash==="")) try { history.replaceState(null, "", location.href.split("#")[0] + (h ? "#"+h : "")); } catch(e) { /* abre como arquivo local: segue sem atualizar o link */ } };
+window.addEventListener("hashchange", () => { fromHash(); render(); });
+fromHash();
+render();
+</script>
+</body>
+</html>
