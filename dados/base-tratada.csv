@@ -1,0 +1,101 @@
+id,data,familia,modelo,ano,preco,milhas,pagamento,cidade,estado,status,etapa
+6,,718,718 Cayman,2022,79500.0,9800,Cartão de crédito,Boston,MA,Delivered,Entregue
+7,2024-03-14,911,911 Turbo S,2024,235000.0,1200,Wire transfer,Seattle,WA,Delivered,Entregue
+8,2024-04-18,Cayenne,Cayenne Coupe,2023,112750.0,6400,Financiamento,Austin,TX,In Transit,A caminho
+9,,Macan,Macan S,2021,68900.0,28,Dinheiro,Denver,CO,Pending,Em aprovação
+10,2024-05-22,Taycan,Taycan 4S,2024,121000.0,0,Transferência bancária,Los Angeles,CA,Delivered,Entregue
+11,2024-08-06,Panamera,Panamera 4,2023,104500.0,14500,Cartão de crédito,Miami,FL,Cancelled,Cancelada
+12,2024-07-11,911,911 Carrera S,2020,96300.0,41000,Leasing,New York,NY,Delivered,Entregue
+13,,Cayenne,Cayenne E-Hybrid,2022,89750.0,11744,Wire transfer,San Diego,CA,Pending Approval,Em aprovação
+14,2024-08-19,718,718 Boxster,2021,73500.0,22300,Cartão de débito,Chicago,IL,Shipped,A caminho
+15,2024-09-02,Macan,Macan GTS,2024,95000.0,3500,Financiamento,Phoenix,AZ,In Transit,A caminho
+16,2024-09-17,Taycan,Taycan Turbo,2023,153200.5,11,ACH,Dallas,TX,Delivered,Entregue
+17,,911,911 GT3,2024,241000.0,750,Wire transfer,Las Vegas,NV,Pending,Em aprovação
+18,2024-05-11,Panamera,Panamera Turbo S,2022,132000.0,19250,Dinheiro,San Jose,CA,Delivered,Entregue
+19,2024-12-12,Cayenne,Cayenne Turbo GT,2024,188000.0,2100,Cripto,Houston,TX,Awaiting Delivery,A caminho
+20,2024-12-25,911,911 Carrera Cabriolet,2023,127800.0,12000,Cartão de crédito,Atlanta,GA,Delivered,Entregue
+21,2025-01-06,Macan,Macan,2021,58900.0,33700,Transferência bancária,Orlando,FL,Pending,Em aprovação
+22,,718,718 Spyder RS,2024,164000.0,900,Financiamento,Portland,OR,In Transit,A caminho
+23,2025-02-14,Taycan,Taycan Cross Turismo,2023,118500.0,7800,Wire transfer,Charlotte,NC,Delivered,Entregue
+24,,Cayenne,Cayenne S,2022,91300.0,16000,Cartão de crédito,Nashville,TN,Pending,Em aprovação
+25,2025-03-21,911,911 Targa 4S,2024,158750.0,2500,Leasing,Minneapolis,MN,Delivered,Entregue
+26,2025-03-28,Panamera,Panamera,2020,72000.0,49000,Transferência bancária,Philadelphia,PA,Cancelled,Cancelada
+27,2025-04-09,Macan,Macan Electric,2025,86500.0,0,Wire transfer,San Antonio,TX,Delivered,Entregue
+28,,911,911 Dakar,2024,270000.0,1050,Dinheiro,Salt Lake City,UT,Awaiting Pickup,A caminho
+29,2025-05-12,Taycan,Taycan GTS,2023,139000.0,6250,Financiamento,Raleigh,NC,In Transit,A caminho
+30,2025-06-18,Cayenne,Cayenne,2021,76800.0,38400,Cartão de crédito,Detroit,MI,Delivered,Entregue
+31,,718,718 Cayman GT4 RS,2024,173600.0,400,Wire transfer,Columbus,OH,Pending,Em aprovação
+32,2025-07-07,911,911 Carrera GTS,2022,119900.0,13600,Dinheiro,Indianapolis,IN,Delivered,Entregue
+33,2025-07-22,Panamera,Panamera 4 E-Hybrid,2023,109250.0,8900,Leasing,Fort Worth,TX,In Transit,A caminho
+34,2025-08-14,Macan,Macan T,2022,82000.0,21750,Wire transfer,Jacksonville,FL,Delivered,Entregue
+35,2025-09-01,Taycan,Taycan Turbo S,2025,214000.0,0,Cripto,San Diego,CA,Pending Review,Em aprovação
+36,,911,911 Carrera,2024,124500.0,4800,Cartão de crédito,Tampa,FL,Delivered,Entregue
+37,2025-09-18,Cayenne,Cayenne S,2023,98200.0,12200,Transferência bancária,Sacramento,CA,Pending,Em aprovação
+38,2025-10-04,Macan,Macan,2022,67500.0,24100,Financiamento,Cleveland,OH,Delivered,Entregue
+39,2025-10-12,Taycan,Taycan,2025,116900.0,0,Wire transfer,Milwaukee,WI,In Transit,A caminho
+40,2025-10-29,Panamera,Panamera 4S,2024,112000.0,10,Dinheiro,Kansas City,MO,Delivered,Entregue
+41,2025-02-11,718,718 Boxster,2021,74000.0,31000,Cartão de débito,Omaha,NE,Cancelled,Cancelada
+42,2025-11-16,911,911 Turbo,2024,198300.0,2400,Wire transfer,Albuquerque,NM,Awaiting Delivery,A caminho
+43,,Cayenne,Cayenne Coupe,2023,103750.0,6773,Wire transfer,Tucson,AZ,Pending Approval,Em aprovação
+44,,Macan,Macan GTS,2024,93600.0,5800,Financiamento,Fresno,CA,Shipped,A caminho
+45,2025-12-07,Taycan,Taycan 4S,2025,129000.0,0,ACH,Virginia Beach,VA,In Transit,A caminho
+46,2025-12-22,Panamera,Panamera Turbo,2022,136000.0,18400,Cartão de crédito,Colorado Springs,CO,Delivered,Entregue
+47,,911,911 GT3 RS,2024,286500.0,700,Wire transfer,Arlington,TX,Pending,Em aprovação
+48,2026-01-08,Cayenne,Cayenne E-Hybrid,2023,92800.0,15000,Leasing,Bakersfield,CA,Delivered,Entregue
+49,2026-01-15,Macan,Macan T,2022,72400.0,19750,Dinheiro,Mesa,AZ,Awaiting Pickup,A caminho
+50,2026-01-28,Taycan,Taycan Turbo,2025,158500.0,3200,Cripto,Atlanta,GA,Delivered,Entregue
+51,2026-02-03,718,718 Cayman,2021,69900.0,27600,Transferência bancária,Long Beach,CA,Pending,Em aprovação
+52,,911,911 Targa 4,2024,141250.0,2100,Financiamento,Oakland,CA,In Transit,A caminho
+53,2026-02-19,Panamera,Panamera,2020,71500.0,52000,Wire transfer,Tulsa,OK,Delivered,Entregue
+54,2026-02-25,Cayenne,Cayenne Turbo,2023,146800.0,11300,Cartão de crédito,Wichita,KS,Pending,Em aprovação
+55,2026-03-01,Macan,Macan Electric,2025,89700.0,0,Leasing,New Orleans,LA,Delivered,Entregue
+56,2026-03-14,911,911 Carrera S,2022,104600.0,15900,Transferência bancária,Honolulu,HI,Cancelled,Cancelada
+57,,Taycan,Taycan GTS,2024,142000.0,6600,Wire transfer,Anaheim,CA,Delivered,Entregue
+58,2026-04-08,Cayenne,Cayenne,2021,78400.0,40250,Dinheiro,Henderson,NV,Awaiting Review,Em aprovação
+59,,718,718 Spyder RS,2025,169000.0,850,Financiamento,Lexington,KY,In Transit,A caminho
+60,2026-04-21,911,911 Dakar,2024,268900.0,1400,Cartão de crédito,Riverside,CA,Delivered,Entregue
+61,2026-04-29,Panamera,Panamera 4,2023,101300.0,12700,Wire transfer,Corpus Christi,TX,Pending,Em aprovação
+62,2026-05-05,Macan,Macan S,2021,66750.0,29800,Dinheiro,St. Louis,MO,Delivered,Entregue
+63,2026-05-14,Taycan,Taycan Cross Turismo,2024,127900.0,7500,Leasing,Pittsburgh,PA,In Transit,A caminho
+64,2026-05-23,Cayenne,Cayenne Turbo GT,2025,200000.0,1950,Wire transfer,Cincinnati,OH,Delivered,Entregue
+65,2026-06-02,911,911 Carrera Cabriolet,2023,132000.0,8800,Cripto,Anchorage,AK,Pending Review,Em aprovação
+66,2026-06-15,718,718 Cayman GT4 RS,2024,176400.0,600,Cartão de crédito,Plano,TX,Delivered,Entregue
+67,,Panamera,Panamera 4 E-Hybrid,2022,108500.0,16200,Transferência bancária,Newark,NJ,Cancelled,Cancelada
+68,2026-07-07,Macan,Macan,2021,59000.0,36000,Financiamento,Greensboro,NC,Awaiting Delivery,A caminho
+69,2026-07-20,Taycan,Taycan Turbo S,2025,218000.0,0,Wire transfer,Lincoln,NE,Pending,Em aprovação
+70,,Cayenne,Cayenne S,2024,99950.0,5300,Cartão de débito,Jersey City,NJ,Delivered,Entregue
+71,2026-04-08,911,911 Carrera GTS,2024,121750.0,5872,Cartão de crédito,Chandler,AZ,Delivered,Entregue
+72,2026-08-18,718,718 Boxster GTS,2023,91500.0,13300,Leasing,Reno,NV,Shipped,A caminho
+73,2026-08-31,Panamera,Panamera Turbo S,2022,134000.0,20100,Wire transfer,Buffalo,NY,In Transit,A caminho
+74,2026-09-09,Macan,Macan GTS,2024,96800.0,0,ACH,Durham,NC,Delivered,Entregue
+75,2026-09-17,Taycan,Taycan 4S,2025,131600.0,2900,Wire transfer,Laredo,TX,Pending Approval,Em aprovação
+76,2026-09-28,Cayenne,Cayenne E-Hybrid,2023,94300.0,13100,Dinheiro,Madison,WI,Delivered,Entregue
+77,2026-10-06,911,911 Turbo S,2025,242000.0,1100,Cripto,Lubbock,TX,Awaiting Pickup,A caminho
+78,2026-10-16,718,718 Cayman S,2022,82750.0,22500,Cartão de crédito,Toledo,OH,Cancelled,Cancelada
+79,2026-10-29,Macan,Macan Electric,2026,91300.0,0,Wire transfer,Irvine,CA,Delivered,Entregue
+80,2026-11-03,Panamera,Panamera,2021,79900.0,44800,Financiamento,Garland,TX,Pending,Em aprovação
+81,,Cayenne,Cayenne Coupe,2024,111000.0,6700,Transferência bancária,Irving,TX,In Transit,A caminho
+82,2026-12-11,911,911 Targa 4S,2023,156500.0,4200,Dinheiro,Chesapeake,VA,Delivered,Entregue
+83,2026-12-24,Taycan,Taycan,2025,119900.0,1250,Leasing,Scottsdale,AZ,Pending,Em aprovação
+84,,Macan,Macan T,2022,73200.0,18600,Wire transfer,Norfolk,VA,Delivered,Entregue
+85,2026-12-28,911,911 GT3,2024,224000.0,3000,Wire transfer,Boise,ID,Awaiting Delivery,A caminho
+86,2027-01-15,911,911 Carrera,2024,126900.0,7200,Cartão de crédito,Orlando,FL,Delivered,Entregue
+87,2027-01-29,Cayenne,Cayenne,2023,84500.0,21400,Transferência bancária,San Jose,CA,Pending,Em aprovação
+88,2027-02-11,Macan,Macan S,2022,69800.0,26300,Financiamento,Tampa,FL,Delivered,Entregue
+89,,Taycan,Taycan 4S,2025,132700.0,0,Wire transfer,Denver,CO,In Transit,A caminho
+90,2027-03-05,Panamera,Panamera,2021,81000.0,42,Dinheiro,Austin,TX,Delivered,Entregue
+91,2027-03-18,718,718 Cayman,2023,78900.0,17500,Cartão de débito,Seattle,WA,Cancelled,Cancelada
+92,2027-04-02,911,911 Turbo S,2026,249300.0,900,Wire transfer,Boston,MA,Awaiting Delivery,A caminho
+93,,Cayenne,Cayenne Coupe,2024,108750.0,5530,Wire transfer,Phoenix,AZ,Pending Approval,Em aprovação
+94,,Macan,Macan Electric,2026,92600.0,0,Financiamento,Chicago,IL,Shipped,A caminho
+95,2027-05-12,Taycan,Taycan Turbo,2025,164000.0,0,ACH,Dallas,TX,In Transit,A caminho
+96,2027-05-27,Panamera,Panamera 4S,2024,119000.0,13400,Cartão de crédito,San Francisco,CA,Delivered,Entregue
+97,,911,911 GT3,2026,232500.0,1700,Wire transfer,Las Vegas,NV,Pending,Em aprovação
+98,2027-06-18,Cayenne,Cayenne E-Hybrid,2023,96800.0,14000,Leasing,Charlotte,NC,Delivered,Entregue
+99,2027-07-03,Macan,Macan T,2022,74400.0,20750,Dinheiro,Mesa,AZ,Awaiting Pickup,A caminho
+100,2027-07-22,Taycan,Taycan GTS,2025,148500.0,5200,Cripto,Atlanta,GA,Delivered,Entregue
+101,2027-08-08,718,718 Boxster,2021,71900.0,29600,Transferência bancária,Long Beach,CA,Pending,Em aprovação
+102,,911,911 Targa 4,2024,143250.0,3100,Financiamento,Oakland,CA,In Transit,A caminho
+103,2027-09-19,Panamera,Panamera Turbo,2020,137500.0,48000,Wire transfer,Tulsa,OK,Delivered,Entregue
+104,2027-09-25,Cayenne,Cayenne Turbo GT,2025,204800.0,3300,Cartão de crédito,Wichita,KS,Pending,Em aprovação
+105,2027-10-01,911,911 Dakar,2024,271700.0,1050,Leasing,New Orleans,LA,Delivered,Entregue
